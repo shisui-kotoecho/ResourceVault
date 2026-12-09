@@ -1,0 +1,54 @@
+/* ResourceVault Dark Design Tokens (sampled from docs/design/reference-dashboard.png) */
+:root,
+.dark {
+  --bg-shell: #171717;
+  --bg-canvas: #0a0a0a;
+  --bg-surface: #141414;
+  --bg-surface-elevated: #171717;
+  --bg-card-preview: #222222;
+  --bg-preview-tile: #0d0d0d;
+  --bg-input-sidebar: #1e1e1e;
+  --bg-input-toolbar: #131313;
+  --bg-nav-active: #262626;
+  --bg-nav-hover: #202020;
+  --bg-footer-pill: #0d0d0d;
+
+  --border-hairline: #1e1e1e;
+  --border-subtle: #242424;
+  --border-control: #2a2a2a;
+  --border-hover: #383838;
+
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d4;
+  --text-muted: #8c8c8c;
+  --text-subtle: #737373;
+
+  --cta-bg: #fafafa;
+  --cta-hover: #e5e5e5;
+  --cta-fg: #0a0a0a;
+
+  --favorite-active: #f42c37;
+  --favorite-inactive: #e5e5e5;
+
+  /* shadcn/ui semantic mappings */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-surface-elevated);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--cta-bg);
+  --primary-foreground: var(--cta-fg);
+  --secondary: var(--bg-nav-active);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-input-sidebar);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--bg-nav-hover);
+  --accent-foreground: var(--text-primary);
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+  --border: var(--border-subtle);
+  --input: var(--border-control);
+  --ring: rgba(250, 250, 250, 0.35);
+  --radius: 0.75rem;
+}

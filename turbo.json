@@ -1,0 +1,58 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "globalEnv": [
+    "NODE_ENV",
+    "DATABASE_URL",
+    "APP_URL",
+    "NEXT_PUBLIC_APP_URL",
+    "PORT",
+    "AUTH_SECRET",
+    "AUTH_REQUIRE_EMAIL_VERIFICATION",
+    "EMAIL_PROVIDER",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_SECURE",
+    "SMTP_USER",
+    "SMTP_PASS",
+    "SMTP_FROM",
+    "STORAGE_PROVIDER",
+    "STORAGE_LOCAL_PATH",
+    "UPLOAD_MAX_FILE_BYTES",
+    "UPLOAD_MAX_THUMBNAIL_BYTES",
+    "METADATA_FETCH_ENABLED",
+    "METADATA_FETCH_TIMEOUT_MS",
+    "METADATA_FETCH_MAX_BYTES",
+    "TRUST_PROXY",
+    "LOG_LEVEL"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": []
+    },
+    "@rv/web#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"]
+    },
+    "test": {
+      "dependsOn": ["^typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*"]
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}

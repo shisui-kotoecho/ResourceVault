@@ -1,0 +1,31 @@
+{
+  "extends": "./packages/config/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@rv/types": ["./packages/types/src/index.ts"],
+      "@rv/config": ["./packages/config/src/index.ts"],
+      "@rv/validation": ["./packages/validation/src/index.ts"],
+      "@rv/database/schema": ["./packages/database/src/schema/index.ts"],
+      "@rv/database/testing": ["./packages/database/src/testing.ts"],
+      "@rv/database": ["./packages/database/src/index.ts"],
+      "@rv/storage": ["./packages/storage/src/index.ts"],
+      "@rv/auth/client": ["./packages/auth/src/client.ts"],
+      "@rv/auth": ["./packages/auth/src/index.ts"],
+      "@rv/api": ["./packages/api/src/index.ts"],
+      "@rv/ui": ["./packages/ui/src/index.ts"],
+      "@rv/mcp-core": ["./packages/mcp-core/src/index.ts"],
+      "@rv/mcp": ["./apps/mcp/src/index.ts"],
+      "@rv/extension": ["./apps/extension/src/index.ts"]
+    }
+  },
+  "include": [
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "tests/**/*.ts",
+    "infrastructure/scripts/**/*.ts"
+  ],
+  "exclude": ["node_modules", "apps", "packages"]
+}

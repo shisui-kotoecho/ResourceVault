@@ -1,0 +1,25 @@
+{
+  "name": "@rv/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "build:chrome": "tsc --noEmit && node scripts/build.mjs --target chrome",
+    "build:firefox": "tsc --noEmit && node scripts/build.mjs --target firefox",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@rv/types": "workspace:*",
+    "@rv/validation": "workspace:*"
+  },
+  "devDependencies": {
+    "@rv/config": "workspace:*",
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

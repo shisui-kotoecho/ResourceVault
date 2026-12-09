@@ -1,0 +1,16 @@
+**/node_modules
+.git
+.gitignore
+**/.next
+**/.turbo
+.data
+**/dist
+coverage
+playwright-report
+test-results
+backups
+.env
+.env.local
+.env.*.local
+*.log
+docs/design/reference-dashboard.png

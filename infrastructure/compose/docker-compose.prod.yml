@@ -1,0 +1,68 @@
+# Production overlay for self-hosted VPS / personal server deployments.
+# Usage:
+#   docker compose -f docker-compose.yml -f infrastructure/compose/docker-compose.prod.yml up -d --build
+# Optional automatic Let's Encrypt HTTPS with Caddy:
+#   docker compose -f docker-compose.yml -f infrastructure/compose/docker-compose.prod.yml --profile proxy up -d --build
+
+services:
+  postgres:
+    # Keep PostgreSQL strictly internal on rv_net in production (no host port exposure).
+    ports: !reset []
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  web:
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      TRUST_PROXY: "true"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      AUTH_REQUIRE_EMAIL_VERIFICATION: ${AUTH_REQUIRE_EMAIL_VERIFICATION:-true}
+    ports: !override
+      - "127.0.0.1:${PORT:-3000}:3000"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: resourcevault-caddy
+    profiles: ["proxy"]
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ${CADDYFILE_PATH:-./infrastructure/docker/Caddyfile.example}:/etc/caddy/Caddyfile:ro
+      - rv_caddy_data:/data
+      - rv_caddy_config:/config
+    networks:
+      - rv_net
+
+  mcp:
+    profiles: ["mcp"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  rv_caddy_data:
+    name: resourcevault_caddy_data
+  rv_caddy_config:
+    name: resourcevault_caddy_config

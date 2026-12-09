@@ -1,0 +1,9 @@
+# PRE-PUBLISH: Replace `OWNER` below (and across README/docs) with your GitHub organization or username before pushing to GitHub.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability
+    url: https://github.com/OWNER/ResourceVault/security/advisories/new
+    about: Please report security issues privately via GitHub Security Advisories (see SECURITY.md).
+  - name: Installation & Self-Hosting Documentation
+    url: https://github.com/OWNER/ResourceVault/blob/main/docs/deployment/INSTALLATION.md
+    about: Setup instructions for Docker Compose, local development, MCP, and the browser extension.

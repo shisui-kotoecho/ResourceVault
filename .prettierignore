@@ -1,0 +1,11 @@
+node_modules
+.next
+.turbo
+dist
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+.data
+docs/design/reference-dashboard.png
+packages/database/migrations
