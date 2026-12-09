@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
@@ -22,7 +23,9 @@ export const MIGRATIONS_FOLDER = path.resolve(currentDir, "../migrations");
 
 /**
  * Provisions an isolated real PostgreSQL database for tests:
- * - Uses TEST_DATABASE_URL (live PostgreSQL 17) when explicitly provided (e.g., CI / Docker).
+ * - Uses TEST_DATABASE_URL (live PostgreSQL 17) when explicitly provided (e.g., CI / Docker),
+ *   creating a dedicated ephemeral `rv_test_*` database per handle so concurrent Vitest files
+ *   and multi-DB clean-install checks never collide.
  * - Otherwise boots an isolated in-memory PGlite PostgreSQL 17 instance with pg_trgm enabled.
  * Runs all Drizzle SQL migrations and seeds the 17 built-in resource types.
  */
@@ -33,19 +36,61 @@ export async function createTestDatabase(options?: {
   const externalUrl = process.env.TEST_DATABASE_URL;
 
   if (externalUrl) {
-    const pool = new Pool({ connectionString: externalUrl });
-    const db = drizzleNodePg(pool, { schema });
-    await migrateNodePg(db, { migrationsFolder: MIGRATIONS_FOLDER });
-    if (shouldSeed) {
-      await seedSystemResourceTypes(db);
+    const parsedUrl = new URL(externalUrl);
+    const isolatedDbName = `rv_test_${randomUUID().replaceAll("-", "")}`;
+    const adminPool = new Pool({ connectionString: externalUrl });
+    let createdIsolatedDb = false;
+
+    try {
+      await adminPool.query(`CREATE DATABASE "${isolatedDbName}"`);
+      createdIsolatedDb = true;
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      // Only fall back to the direct database if role lacks CREATEDB privileges (42501).
+      if (code !== "42501") {
+        await adminPool.end();
+        throw error;
+      }
     }
-    return {
-      db,
-      dialect: "postgres",
-      async close() {
-        await pool.end();
-      },
-    };
+
+    const targetUrl = new URL(parsedUrl.toString());
+    if (createdIsolatedDb) {
+      targetUrl.pathname = `/${isolatedDbName}`;
+    } else {
+      await adminPool.end();
+    }
+
+    const pool = new Pool({ connectionString: targetUrl.toString() });
+    try {
+      const db = drizzleNodePg(pool, { schema });
+      await migrateNodePg(db, { migrationsFolder: MIGRATIONS_FOLDER });
+      if (shouldSeed) {
+        await seedSystemResourceTypes(db);
+      }
+      return {
+        db,
+        dialect: "postgres",
+        async close() {
+          await pool.end();
+          if (createdIsolatedDb) {
+            try {
+              await adminPool.query(`DROP DATABASE IF EXISTS "${isolatedDbName}" WITH (FORCE)`);
+            } finally {
+              await adminPool.end();
+            }
+          }
+        },
+      };
+    } catch (error) {
+      await pool.end().catch(() => undefined);
+      if (createdIsolatedDb) {
+        await adminPool
+          .query(`DROP DATABASE IF EXISTS "${isolatedDbName}" WITH (FORCE)`)
+          .catch(() => undefined);
+        await adminPool.end().catch(() => undefined);
+      }
+      throw error;
+    }
   }
 
   const client = new PGlite({

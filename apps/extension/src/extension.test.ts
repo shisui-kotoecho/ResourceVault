@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,7 @@ import type {
   SyncStateDto,
   TagDto,
 } from "@rv/types";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   BADGE_COLORS,
   CONTEXT_MENU_IDS,
@@ -1045,6 +1046,13 @@ describe("Background context menu, runtime message & keyboard command handlers",
 
 describe("Cross-browser MV3 dist manifests, icons & static security invariants", () => {
   const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+  beforeAll(() => {
+    execFileSync(process.execPath, [path.join(extensionRoot, "scripts", "build.mjs")], {
+      cwd: extensionRoot,
+      stdio: "pipe",
+    });
+  });
 
   for (const target of ["chrome", "firefox"] as const) {
     it(`emits valid least-privilege MV3 manifest and assets for ${target}`, () => {
