@@ -61,6 +61,9 @@ export async function createTestDatabase(options?: {
     }
 
     const pool = new Pool({ connectionString: targetUrl.toString() });
+    pool.on("error", () => {
+      // Prevent idle client socket teardown errors during test database shutdown.
+    });
     try {
       const db = drizzleNodePg(pool, { schema });
       await migrateNodePg(db, { migrationsFolder: MIGRATIONS_FOLDER });
@@ -74,7 +77,20 @@ export async function createTestDatabase(options?: {
           await pool.end();
           if (createdIsolatedDb) {
             try {
-              await adminPool.query(`DROP DATABASE IF EXISTS "${isolatedDbName}" WITH (FORCE)`);
+              for (let attempt = 0; attempt < 5; attempt += 1) {
+                try {
+                  await adminPool.query(`DROP DATABASE IF EXISTS "${isolatedDbName}"`);
+                  break;
+                } catch (err) {
+                  const code = (err as { code?: string }).code;
+                  // 55006 = object_in_use while Postgres finishes closing the terminated client socket.
+                  if (code === "55006" && attempt < 4) {
+                    await new Promise((resolve) => setTimeout(resolve, 40 * (attempt + 1)));
+                    continue;
+                  }
+                  break;
+                }
+              }
             } finally {
               await adminPool.end();
             }
@@ -84,9 +100,7 @@ export async function createTestDatabase(options?: {
     } catch (error) {
       await pool.end().catch(() => undefined);
       if (createdIsolatedDb) {
-        await adminPool
-          .query(`DROP DATABASE IF EXISTS "${isolatedDbName}" WITH (FORCE)`)
-          .catch(() => undefined);
+        await adminPool.query(`DROP DATABASE IF EXISTS "${isolatedDbName}"`).catch(() => undefined);
         await adminPool.end().catch(() => undefined);
       }
       throw error;
